@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Сайт для Егора и Максима</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #000000;
+            --bg-glow: rgba(10, 132, 255, 0.16);
+            --card: #1c1c1e;
+            --card-border: rgba(255, 255, 255, 0.08);
+            --surface: #2c2c2e;
+            --surface-2: #3a3a3c;
+            --text: #f5f5f7;
+            --muted: #a1a1a6;
+            --accent: #0a84ff;
+            --accent-hover: #2997ff;
+            --accent-active: #0071e3;
+            --border: rgba(255, 255, 255, 0.1);
+            --shadow: 0 18px 50px rgba(0, 0, 0, 0.65), 0 2px 6px rgba(0, 0, 0, 0.4);
+            --shadow-soft: 0 2px 10px rgba(0, 0, 0, 0.35);
+            --checkbox-border: #636366;
+            --chip-bg: rgba(10, 132, 255, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+            background:
+                radial-gradient(900px 440px at 50% -8%, var(--bg-glow), transparent 65%),
+                var(--bg);
+            min-height: 100vh;
+            padding: 36px 16px;
+            color: var(--text);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeLegibility;
+            font-feature-settings: 'kern' 1, 'liga' 1, 'calt' 1;
+        }
+
+        ::selection {
+            background: rgba(10, 132, 255, 0.35);
+        }
+
+        .container {
+            position: relative;
+            max-width: 600px;
+            margin: 0 auto;
+            background: var(--card);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 34px 34px 30px;
+            box-shadow: var(--shadow);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--text);
+            margin-bottom: 20px;
+            font-size: clamp(26px, 5vw, 34px);
+            font-weight: 700;
+            letter-spacing: -0.035em;
+            line-height: 1.08;
+        }
+
+        .datetime {
+            text-align: center;
+            background: var(--surface);
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+        }
+
+        .time {
+            font-size: clamp(32px, 6vw, 42px);
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: -0.045em;
+            line-height: 1.05;
+            margin-bottom: 6px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .date {
+            font-size: 14px;
+            color: var(--muted);
+            font-weight: 500;
+            letter-spacing: -0.01em;
+        }
+
+        .day {
+            font-size: 13px;
+            color: var(--muted);
+            font-weight: 400;
+            margin-top: 2px;
+        }
+
+        /* ---------- Сворачиваемый блок исключений ---------- */
+
+        .collapse {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: var(--shadow-soft);
+            overflow: hidden;
+        }
+
+        .collapse-header {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 14px 16px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+            color: var(--text);
+            text-align: left;
+            transition: background-color 0.2s ease;
+        }
+
+        .collapse-header:hover {
+            background: var(--surface);
+        }
+
+        .collapse-header:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: -2px;
+        }
+
+        .collapse-title {
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            line-height: 1.3;
+        }
+
+        .collapse-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .badge {
+            background: var(--chip-bg);
+            color: var(--accent);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 9px;
+            border-radius: 999px;
+            white-space: nowrap;
+            letter-spacing: -0.01em;
+            animation: badgePop 0.25s ease;
+        }
+
+        .badge[hidden] {
+            display: none;
+        }
+
+        @keyframes badgePop {
+            from { transform: scale(0.7); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .chevron {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+            color: var(--muted);
+            transition: transform 0.3s ease, color 0.2s ease;
+        }
+
+        .collapse.open .chevron {
+            transform: rotate(180deg);
+            color: var(--accent);
+        }
+
+        .collapse-panel {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .collapse.open .collapse-panel {
+            grid-template-rows: 1fr;
+        }
+
+        .collapse-inner {
+            overflow: hidden;
+            min-height: 0;
+        }
+
+        .collapse-body {
+            padding: 4px 12px 12px;
+        }
+
+        /* ---------- Список игр ---------- */
+
+        .game-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .game-item {
+            display: flex;
+            align-items: center;
+            padding: 11px 14px;
+            background: var(--surface);
+            border-radius: 11px;
+            transition: background-color 0.2s ease, opacity 0.2s ease;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .game-item:hover {
+            background: var(--surface-2);
+        }
+
+        .game-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin-right: 12px;
+            cursor: pointer;
+            accent-color: var(--accent);
+            appearance: none;
+            -webkit-appearance: none;
+            border: 2px solid var(--checkbox-border);
+            border-radius: 6px;
+            position: relative;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .game-item input[type="checkbox"]:checked {
+            background-color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .game-item input[type="checkbox"]:checked::after {
+            content: '';
+            position: absolute;
+            left: 4px;
+            top: 1px;
+            width: 4px;
+            height: 8px;
+            border: solid white;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+        }
+
+        .game-item input[type="checkbox"]:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .game-item label {
+            font-size: 14px;
+            cursor: pointer;
+            flex: 1;
+            font-weight: 400;
+            color: var(--text);
+            letter-spacing: -0.01em;
+        }
+
+        .game-item.checked {
+            opacity: 0.45;
+        }
+
+        .game-item.checked label {
+            text-decoration: line-through;
+        }
+
+        /* ---------- Кнопки (в стиле Apple) ---------- */
+
+        .btn {
+            width: 100%;
+            padding: 12px 20px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 980px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            letter-spacing: -0.01em;
+            transition: background-color 0.2s ease, transform 0.12s ease, opacity 0.2s ease, border-color 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--accent-hover);
+        }
+
+        .btn-primary:active:not(:disabled) {
+            background: var(--accent-active);
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background: var(--card);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: var(--surface-2);
+        }
+
+        .btn-secondary:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .done-wrap {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .done-wrap.open {
+            grid-template-rows: 1fr;
+        }
+
+        .done-inner {
+            overflow: hidden;
+            min-height: 0;
+        }
+
+        .done-inner .btn {
+            margin-top: 16px;
+        }
+
+        /* ---------- Результат ---------- */
+
+        .result {
+            margin-top: 14px;
+            padding: 18px;
+            background: var(--surface);
+            border-radius: 16px;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result h3 {
+            color: var(--text);
+            margin-bottom: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: -0.025em;
+        }
+
+        .result ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .result li {
+            padding: 9px 12px;
+            background: var(--card);
+            margin: 5px 0;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 400;
+            color: var(--text);
+            border: 1px solid var(--border);
+            letter-spacing: -0.01em;
+        }
+
+        .no-games {
+            color: var(--muted);
+            font-style: italic;
+            text-align: center;
+            padding: 14px;
+        }
+
+        .result li.no-games {
+            background: transparent;
+            border-style: dashed;
+        }
+
+        .result-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .result-actions .btn {
+            flex: 1 1 200px;
+        }
+
+        /* ---------- Тост ---------- */
+
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 20px;
+            transform: translate(-50%, 20px);
+            background: rgba(245, 245, 247, 0.9);
+            -webkit-backdrop-filter: saturate(180%) blur(20px);
+            backdrop-filter: saturate(180%) blur(20px);
+            color: #1d1d1f;
+            padding: 9px 16px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 500;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            z-index: 1000;
+            white-space: nowrap;
+            max-width: calc(100vw - 32px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 16px 10px;
+            }
+
+            .container {
+                padding: 24px 16px 20px;
+                border-radius: 20px;
+            }
+
+            h1 {
+                margin-bottom: 16px;
+            }
+
+            .datetime {
+                padding: 18px 14px;
+                border-radius: 14px;
+                margin-bottom: 16px;
+            }
+
+            .collapse-title {
+                font-size: 14px;
+            }
+
+            .collapse-header {
+                padding: 12px 14px;
+            }
+
+            .game-item {
+                padding: 10px 12px;
+            }
+
+            .result {
+                padding: 16px;
+            }
+
+            .badge-word {
+                display: none;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="container">
+        <h1>Егор &amp; Максим</h1>
+
+        <div class="datetime">
+            <div class="time" id="time">00:00:00</div>
+            <div class="date" id="date">Загрузка...</div>
+            <div class="day" id="day">Загрузка...</div>
+        </div>
+
+        <section class="games-section" aria-label="Выбор игр">
+            <div class="collapse" id="excludeCollapse">
+                <button class="collapse-header" id="excludeToggle" type="button" aria-expanded="false" aria-controls="excludePanel">
+                    <span class="collapse-title">Отметь игры, в которые не хочешь играть</span>
+                    <span class="collapse-meta">
+                        <span class="badge" id="excludedBadge" hidden><span class="badge-word">Исключено:&nbsp;</span><span id="excludedCount">0</span></span>
+                        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m6 9 6 6 6-6"/>
+                        </svg>
+                    </span>
+                </button>
+
+                <div class="collapse-panel" id="excludePanel" inert>
+                    <div class="collapse-inner">
+                        <div class="collapse-body">
+                            <div class="game-list" id="gameList"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="done-wrap" id="doneWrap" inert>
+                <div class="done-inner">
+                    <button class="btn btn-primary" id="doneBtn" type="button">Готово</button>
+                </div>
+            </div>
+
+            <div class="result" id="result" aria-live="polite">
+                <h3>Во что стоит поиграть сегодня:</h3>
+                <ul id="resultList"></ul>
+
+                <div class="result-actions">
+                    <button class="btn btn-secondary" id="copyBtn" type="button">Скопировать список</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+        const games = [
+            { id: 'game1', name: 'Minecraft' },
+            { id: 'game2', name: "Garry's Mod" },
+            { id: 'game3', name: 'Terraria' },
+            { id: 'game4', name: 'Counter-Strike Source' },
+            { id: 'game5', name: 'CS:GO' },
+            { id: 'game6', name: 'Roblox' },
+            { id: 'game7', name: 'Raft' },
+            { id: 'game8', name: 'Rust' },
+            { id: 'game9', name: 'Undertale' },
+            { id: 'game10', name: 'DDNet' },
+            { id: 'game11', name: 'VimeWorld' }
+        ];
+
+        const STORAGE_KEY = 'egor-maxim:excluded-games';
+
+        const $ = id => document.getElementById(id);
+
+        /* ================= Часы ================= */
+
+        function updateTime() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('ru-RU');
+            const dateStr = now.toLocaleDateString('ru-RU', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            const dayStr = now.toLocaleDateString('ru-RU', {
+                weekday: 'long'
+            });
+
+            $('time').textContent = timeStr;
+            $('date').textContent = dateStr;
+            $('day').textContent = dayStr.charAt(0).toUpperCase() + dayStr.slice(1);
+        }
+
+        /* ================= Состояние ================= */
+
+        function loadExcluded() {
+            try {
+                const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+                if (Array.isArray(raw)) {
+                    return new Set(raw.filter(id => games.some(g => g.id === id)));
+                }
+            } catch (e) {}
+            return new Set();
+        }
+
+        function saveExcluded() {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...excluded])); } catch (e) {}
+        }
+
+        const excluded = loadExcluded();
+
+        let panelOpen = false;
+        let currentPool = [];
+
+        const collapse = $('excludeCollapse');
+        const toggleBtn = $('excludeToggle');
+        const panel = $('excludePanel');
+        const doneWrap = $('doneWrap');
+        const gameList = $('gameList');
+        const badge = $('excludedBadge');
+        const countEl = $('excludedCount');
+        const result = $('result');
+        const resultList = $('resultList');
+        const copyBtn = $('copyBtn');
+        const toast = $('toast');
+
+        let toastTimer = null;
+
+        /* ================= Список игр ================= */
+
+        games.forEach(game => {
+            const item = document.createElement('div');
+            item.className = 'game-item' + (excluded.has(game.id) ? ' checked' : '');
+            item.dataset.id = game.id;
+
+            const input = document.createElement('input');
+            input.type = 'checkbox';
+            input.id = game.id;
+            input.checked = excluded.has(game.id);
+
+            const label = document.createElement('label');
+            label.htmlFor = game.id;
+            label.textContent = game.name;
+
+            input.addEventListener('change', () => {
+                if (input.checked) {
+                    excluded.add(game.id);
+                } else {
+                    excluded.delete(game.id);
+                }
+                item.classList.toggle('checked', input.checked);
+                saveExcluded();
+                updateBadge();
+                if (result.classList.contains('show')) showResults(false);
+            });
+
+            item.addEventListener('click', e => {
+                if (e.target === item) input.click();
+            });
+
+            item.append(input, label);
+            gameList.appendChild(item);
+        });
+
+        function updateBadge() {
+            const n = excluded.size;
+            countEl.textContent = n;
+            badge.hidden = n === 0;
+        }
+
+        /* ================= Сворачивание блока ================= */
+
+        function setPanelOpen(open) {
+            panelOpen = open;
+            collapse.classList.toggle('open', open);
+            toggleBtn.setAttribute('aria-expanded', String(open));
+            panel.inert = !open;
+            // Кнопка «Готово» показывается только когда блок развёрнут
+            doneWrap.classList.toggle('open', open);
+            doneWrap.inert = !open;
+        }
+
+        toggleBtn.addEventListener('click', () => setPanelOpen(!panelOpen));
+
+        // По умолчанию блок свёрнут
+        setPanelOpen(false);
+
+        /* ================= Результаты ================= */
+
+        function showResults(scroll = true) {
+            currentPool = games.filter(g => !excluded.has(g.id));
+            renderResultList();
+
+            copyBtn.disabled = currentPool.length === 0;
+
+            result.classList.add('show');
+
+            if (scroll) {
+                requestAnimationFrame(() => {
+                    result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                });
+            }
+        }
+
+        function renderResultList() {
+            resultList.innerHTML = '';
+
+            if (currentPool.length === 0) {
+                const li = document.createElement('li');
+                li.className = 'no-games';
+                li.textContent = 'Все игры вычеркнуты! Может, отдохнуть?';
+                resultList.appendChild(li);
+                return;
+            }
+
+            currentPool.forEach(game => {
+                const li = document.createElement('li');
+                li.textContent = game.name;
+                li.dataset.id = game.id;
+                resultList.appendChild(li);
+            });
+        }
+
+        /* ================= Копирование ================= */
+
+        async function copyList() {
+            let text;
+
+            if (currentPool.length === 0) {
+                text = 'Все игры вычеркнуты! Может, отдохнуть?';
+            } else {
+                text = 'Во что стоит поиграть сегодня:\n';
+                currentPool.forEach((g, i) => {
+                    text += `${i + 1}. ${g.name}\n`;
+                });
+            }
+
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(text);
+                } else {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    ta.remove();
+                }
+                showToast('Список скопирован');
+            } catch (e) {
+                showToast('Не удалось скопировать');
+            }
+        }
+
+        /* ================= Тост ================= */
+
+        function showToast(message) {
+            toast.textContent = message;
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+        }
+
+        /* ================= Обработчики ================= */
+
+        $('doneBtn').addEventListener('click', () => showResults());
+
+        copyBtn.addEventListener('click', copyList);
+
+        /* ================= Старт ================= */
+
+        updateBadge();
+        updateTime();
+        setInterval(updateTime, 1000);
+    </script>
+</body>
+</html>
